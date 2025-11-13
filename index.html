@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Ellty — Test</title>
+
+  <!-- Google font (copy from Figma if different) -->
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="page">
+    <!-- Center area to visually match Figma -->
+    <section class="modal card" role="dialog" aria-label="Page selection">
+      <div class="list">
+        <div class="row title">
+          <button class="label select-toggle" type="button" aria-pressed="false">All pages</button>
+          <label class="chk">
+            <input type="checkbox" aria-label="select all">
+            <span class="box" aria-hidden="true">
+              <svg class="tick" viewBox="0 0 24 24" width="14" height="12" aria-hidden="true" focusable="false">
+                <polyline points="3.5 13 9 18 21 6" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></polyline>
+              </svg>
+            </span>
+          </label>
+        </div>
+
+        <hr class="divider">
+
+        <ul class="items" role="list">
+          <li class="row item"><span>Page 1</span>
+            <label class="chk"><input type="checkbox"><span class="box" aria-hidden="true">
+              <svg class="tick" viewBox="0 0 24 24" width="14" height="12" aria-hidden="true" focusable="false">
+                <polyline points="3.5 13 9 18 21 6" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></polyline>
+              </svg>
+            </span></label>
+          </li>
+
+          <li class="row item"><span>Page 2</span>
+            <label class="chk"><input type="checkbox" checked><span class="box" aria-hidden="true">
+              <svg class="tick" viewBox="0 0 24 24" width="14" height="12" aria-hidden="true" focusable="false">
+                <polyline points="3.5 13 9 18 21 6" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></polyline>
+              </svg>
+            </span></label>
+          </li>
+
+          <li class="row item"><span>Page 3</span>
+            <label class="chk"><input type="checkbox"><span class="box" aria-hidden="true">
+              <svg class="tick" viewBox="0 0 24 24" width="14" height="12" aria-hidden="true" focusable="false">
+                <polyline points="3.5 13 9 18 21 6" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></polyline>
+              </svg>
+            </span></label>
+          </li>
+
+          <li class="row item"><span>Page 4</span>
+            <label class="chk"><input type="checkbox"><span class="box" aria-hidden="true">
+              <svg class="tick" viewBox="0 0 24 24" width="14" height="12" aria-hidden="true" focusable="false">
+                <polyline points="3.5 13 9 18 21 6" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></polyline>
+              </svg>
+            </span></label>
+          </li>
+        </ul>
+
+        <hr class="divider">
+
+        <div class="footer">
+          <button class="btn done">Done</button>
+        </div>
+
+        
+      </div>
+    </section>
+  </main>
+  <script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const selectAll = document.querySelector('.title .chk input');
+    const selectToggle = document.querySelector('.title .select-toggle');
+    const itemCheckboxes = Array.from(document.querySelectorAll('.items .chk input'));
+
+    if (!selectAll || !selectToggle || itemCheckboxes.length === 0) return;
+
+    const syncSelectAll = () => {
+      const checkedCount = itemCheckboxes.filter(cb => cb.checked).length;
+      if (checkedCount === 0) {
+        selectAll.checked = false;
+        selectAll.indeterminate = false;
+        selectToggle.setAttribute('aria-pressed', 'false');
+      } else if (checkedCount === itemCheckboxes.length) {
+        selectAll.checked = true;
+        selectAll.indeterminate = false;
+        selectToggle.setAttribute('aria-pressed', 'true');
+      } else {
+        selectAll.checked = false;
+        selectAll.indeterminate = true;
+        selectToggle.setAttribute('aria-pressed', 'mixed');
+      }
+    };
+
+    selectAll.addEventListener('change', () => {
+      itemCheckboxes.forEach(cb => {
+        cb.checked = selectAll.checked;
+        cb.dispatchEvent(new Event('change', {bubbles:true}));
+      });
+      selectAll.indeterminate = false;
+      selectToggle.setAttribute('aria-pressed', selectAll.checked ? 'true' : 'false');
+    });
+
+    selectToggle.addEventListener('click', () => {
+      const nextState = selectAll.indeterminate ? true : !selectAll.checked;
+      selectAll.checked = nextState;
+      selectAll.indeterminate = false;
+      itemCheckboxes.forEach(cb => {
+        cb.checked = nextState;
+        cb.dispatchEvent(new Event('change', {bubbles:true}));
+      });
+      selectToggle.setAttribute('aria-pressed', nextState ? 'true' : 'false');
+    });
+
+    itemCheckboxes.forEach(cb => cb.addEventListener('change', syncSelectAll));
+
+    document.querySelectorAll('.row.item').forEach(function(row){
+      row.addEventListener('click', function(e){
+        // if user clicked inside the actual label.chk or its input, let default behavior occur
+        if (e.target.closest('label.chk') || e.target.matches('input[type="checkbox"]')) return;
+        const input = row.querySelector('input[type="checkbox"]');
+        if (input){
+          input.checked = !input.checked;
+          input.dispatchEvent(new Event('change', {bubbles:true}));
+        }
+      });
+    });
+
+    const titleRow = document.querySelector('.row.title');
+    if (titleRow){
+      titleRow.addEventListener('click', function(e){
+        if (e.target.closest('.select-toggle') || e.target.closest('label.chk') || e.target.matches('input[type="checkbox"]')) return;
+        selectToggle.click();
+      });
+    }
+
+    // initial sync
+    syncSelectAll();
+  });
+</script>
+</body>
+</html>
